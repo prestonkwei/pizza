@@ -1,0 +1,1 @@
+{"name":"pizza-agent","version":"1.0.0","type":"module","private":true,"dependencies":{"@anthropic-ai/claude-agent-sdk":"^0.3.223","playwright-core":"^1.62.1","zod":"^4.4.3"}}

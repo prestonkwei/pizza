@@ -1,0 +1,122 @@
+# 🍕 Pizza Agent
+
+Autonomous purchasing agent. Given one sentence, it finds the fastest pizza to a
+target address, configures the toppings, and mints a **single-use virtual card**
+to pay with.
+
+Built and run live at AlphaSignal's Pizza Agent Challenge (Aug 6, 2026). It
+ordered a real pepperoni + jalapeno pizza — see [What actually happened](#what-actually-happened)
+for an honest account of which steps were the agent's and which were not.
+
+Built from scratch for AlphaSignal's Pizza Agent Challenge (Aug 6, 2026).
+
+## Mission
+
+> Order a pepperoni + jalapeño pizza to 3 Embarcadero Center, San Francisco.
+> Fastest box through the door wins.
+
+## Architecture
+
+```
+agent.mjs ── Claude Agent SDK (query loop, autonomous, maxTurns=120)
+   │
+   ├── mcp: "pizza-ops"  (in-process SDK MCP server)
+   │     ├── browser_goto / browser_read / browser_click
+   │     ├── browser_type / browser_find / browser_scroll / browser_screenshot
+   │     ├── authorize_payment   ── link-cli spend-request create → virtual card
+   │     └── report_outcome      ── link-cli report
+   │
+   └── browser.mjs ── raw Chrome DevTools Protocol over Node's built-in WebSocket
+                       └── dedicated Chrome, seeded with the user's cookie jar
+```
+
+### Three decisions that mattered
+
+**1. Raw CDP instead of Playwright.** Chrome 151 vs playwright-core 1.62 threw
+`Browser context management is not supported` on `connectOverCDP`. Rather than
+chase a version match on a 90-minute clock, `browser.mjs` speaks CDP directly over
+Node 24's global `WebSocket`. Three domains (`Page`, `Runtime`, `Input`) cover
+everything: navigate, evaluate, real mouse/key events. Zero browser dependencies.
+
+**2. Cookie transplant for session reuse.** The user's live Chrome had the
+DoorDash login but no debugging port, and Chrome only accepts
+`--remote-debugging-port` at launch. Restarting their browser mid-contest was not
+an option. Instead the agent copies `Cookies`, `Local State`, `Login Data` and
+`Preferences` into a throwaway profile and launches its own Chrome against it.
+Same machine + same user ⇒ macOS Keychain still decrypts the cookie jar, so the
+session carries over and the user's browser is never touched.
+
+**3. Element refs, not coordinates.** `browser_read` tags every visible
+interactive element with `data-pz="N"` and returns a compact list alongside the
+page text. The model addresses `[47]` instead of guessing pixels, then the driver
+dispatches *native* `Input.dispatchMouseEvent` at that element's centre — so
+React handlers fire exactly as they would for a human. Typing goes through
+`Input.insertText` plus a native setter-based clear, which controlled inputs accept.
+
+### Payment
+
+The agent never sees a real card. At checkout it calls `authorize_payment` with
+the observed total; `link-cli` creates a spend request, the human approves it in
+their Link wallet, and a **single-use virtual card** scoped to that amount and
+merchant comes back. Hard cap enforced in-process (`maxCents`) before the request
+is even made. That approval is the one human gate in the whole run.
+
+## Run
+
+```bash
+npm install                     # @anthropic-ai/claude-agent-sdk, zod
+node agent.mjs                  # auth rides on the Claude Code CLI login
+```
+
+## Files
+
+| File | Role |
+|---|---|
+| `agent.mjs` | Mission spec, tool definitions, agent loop |
+| `browser.mjs` | CDP driver — launch, navigate, snapshot, click, type |
+| `card.json` | Virtual card credentials (gitignored, single-use) |
+
+
+## What actually happened
+
+Run of record: **11 steps fully autonomous**, then a stall.
+
+The agent independently searched DoorDash, sorted 854 pizza results by ETA, chose
+Joyride Pizza (0.3 mi, the closest), opened the pepperoni item, determined that no
+menu pizza carried both required toppings and added jalapeno as a customization,
+set the tip, wrote the dropoff instructions, read the live total, and called
+`authorize_payment` to mint the virtual card. When its first jalapeno click
+collapsed the option group instead of registering, it noticed and re-expanded the
+section without help.
+
+**Then it stopped.** DoorDash renders card fields inside a cross-origin Stripe
+iframe. `browser_read` tags elements by walking the top document, so those inputs
+were invisible to it — no `data-pz` ref meant nothing to click. A human finished
+the last three steps (fill card, Add Card, Place Order) using the scripts in
+`manual-finish/`, which click fixed pixel coordinates derived from one screenshot.
+Those coordinates assume a 1500x1000 window at 2x DPR and are not robust.
+
+### The fix
+
+Native CDP input events (`Input.dispatchMouseEvent`, `Input.insertText`) cross
+iframe boundaries where DOM queries cannot — that is why the manual finish worked.
+Exposing them to the model as `browser_click_at(x, y)` / `browser_type_at(x, y, text)`,
+with a prompt rule to fall back to screenshot-and-click when a payment form shows
+no card fields, closes the gap.
+
+### Other known rough edges
+
+- `authorize_payment` did not write its credential file on the first call, sending
+  the agent into one retry (~40s lost). Only one spend request was ever created.
+- Re-running is not idempotent: the DoorDash cart and any saved card persist
+  server-side, so a second run meets a different checkout UI.
+- Every `authorize_payment` call mints a real spend request. Pass `--test` to
+  rehearse without moving money.
+
+## Configuration
+
+`LINK_PAYMENT_METHOD_ID` must be set to the Link payment method to charge:
+
+```bash
+export LINK_PAYMENT_METHOD_ID=csmrpd_...   # link-cli payment-methods list
+```

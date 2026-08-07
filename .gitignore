@@ -1,0 +1,5 @@
+node_modules/
+card.json          # single-use virtual card credentials — never commit
+chrome-profile/    # copied cookie jar
+*.jpg
+*.png
