@@ -128,3 +128,55 @@ no card fields, closes the gap.
 ```bash
 export LINK_PAYMENT_METHOD_ID=csmrpd_...   # link-cli payment-methods list
 ```
+
+
+## Restaurant discovery (Brave Search API)
+
+Local restaurant discovery ran on the **Brave Search API**, using the key Brave
+provided to all entrants. Two queries, both during recon, before the agent existed.
+
+**Query 1** — `pizza delivery near 3 Embarcadero Center San Francisco 94111 order online`
+surfaced **Gochees Pizza, 2 Embarcadero Center** as the top result: the building
+physically adjacent to the venue, ground floor at Clay St, roughly a 200-foot walk.
+On paper the ideal answer. Pulling their site showed hours of Mon-Fri 9:00am-2:30pm
+against a 6:30pm start. A weekday lunch counter, closed for hours. Eliminated.
+
+**Query 2** — checked the national chains. No Domino's anywhere in the Financial
+District (nearest is 3116 Noriega, across the city, far outside any delivery
+radius). Amici's East Coast Pizzeria's closest location is 1200 Market, over a mile
+out. Both eliminated.
+
+**Net effect: Brave removed three candidates in about ninety seconds and returned
+no usable restaurant.** That is a real contribution — the Gochees result was
+tempting enough that sending the agent at a closed storefront was the likely
+failure mode, and Brave is what caught it.
+
+It could not produce the winner, and the reason is structural: static web results
+carry *proximity* but not *open right now* and not *how fast a courier can actually
+arrive*. Those are live facts. The final pick came from DoorDash's own ETA sort
+across 854 stores, where Joyride Pizza surfaced at 0.3 mi / 19 min.
+
+## What the pizza cost
+
+Ordered 6:42 PM, delivered 6:59 PM — 17 minutes door to door, beating the 19-minute
+estimate.
+
+| Line | Amount |
+|---|---|
+| 1x "02) YOLO 'Roni Pepperoni" — Regular, + Jalapeno | $28.00 |
+| Regulatory bag fee | $0.25 |
+| Delivery fee — $0.49, waived by DashPass | $0.00 |
+| Service fee — $4.20, reduced by DashPass | $1.99 |
+| Estimated tax | $2.86 |
+| Promotional discount (25% off $12+) | -$7.00 |
+| **Subtotal before tip** | **$26.10** |
+| Dasher tip (~20%) | $5.25 |
+| **Total charged** | **$31.35** |
+
+Sticker price before DashPass and deals was $41.05, so $9.70 was saved automatically.
+The jalapeno customization accounted for $2.00 of the $28.00 item price.
+
+Payment ran on a **single-use Link virtual card (Visa ...4968)** minted by the agent
+for exactly $31.35 at this merchant, funded by the user's Visa Debit. The card is
+scoped to that amount and merchant and cannot be reused. The account's own default
+card was never touched.
