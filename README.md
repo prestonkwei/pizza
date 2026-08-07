@@ -79,18 +79,26 @@ node agent.mjs                  # auth rides on the Claude Code CLI login
 
 ## What actually happened
 
-Run of record: **11 steps fully autonomous**, then a stall.
+Run of record: **the agent configured the order and authorized payment; a human
+picked the restaurant and clicked the final three buttons.**
 
-The agent independently searched DoorDash, sorted 854 pizza results by ETA, chose
-Joyride Pizza (0.3 mi, the closest), opened the pepperoni item, determined that no
-menu pizza carried both required toppings and added jalapeno as a customization,
-set the tip, wrote the dropoff instructions, read the live total, and called
-`authorize_payment` to mint the virtual card. When its first jalapeno click
-collapsed the option group instead of registering, it noticed and re-expanded the
-section without help.
+**The restaurant was not the agent's choice.** A human ranked DoorDash's 854 pizza
+results by ETA beforehand and hardcoded the winner into the system prompt
+("Joyride Pizza (0.3 mi, ~19 min) is the current leader"). The agent loaded the
+DoorDash home page once and clicked straight through to that store. It never ran a
+search and never applied a sort.
 
-**Then it stopped.** DoorDash renders card fields inside a cross-origin Stripe
-iframe. `browser_read` tags elements by walking the top document, so those inputs
+What the agent genuinely did on its own, once inside the store: opened the
+pepperoni item, inspected the menu and determined no pizza carried both required
+toppings, added jalapeno as a customization, selected the size, added to cart,
+advanced to checkout, chose "Meet at a location", typed the dropoff instructions,
+set a 20% tip, read the live order total off the page, and called
+`authorize_payment` to mint a real single-use virtual card. When its first jalapeno
+click collapsed the option group instead of registering, it noticed and re-expanded
+the section without help.
+
+**Then it stopped, and never placed the order.** DoorDash renders card fields
+inside a cross-origin Stripe iframe. `browser_read` tags elements by walking the top document, so those inputs
 were invisible to it — no `data-pz` ref meant nothing to click. A human finished
 the last three steps (fill card, Add Card, Place Order) using the scripts in
 `manual-finish/`, which click fixed pixel coordinates derived from one screenshot.
