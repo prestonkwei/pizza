@@ -12,14 +12,14 @@ second place and $1,500, and
 
 **[Read the full story on prestonkwei.com →](https://prestonkwei.com/projects/pizza-agent?utm_source=github&utm_medium=readme&utm_campaign=pizza)**
 
-![A mock checkout showing the real order, with every button and field numbered the way the agent sees them](docs/checkout.png)
-
-*A mock checkout with the real order, numbered the way the agent reads a page.*
+![One sentence goes in: order a pepperoni and jalapeño pizza. One receipt comes out: delivered in 17 minutes, $31.35 total](docs/images/hero.png)
 
 ## It reads the page like a list
 
 Every button and field gets a number. The agent says "click 4", and a real mouse
 click lands in the middle of it. No guessing at pixels.
+
+![The pizza page with every control numbered. The agent reads the list and answers: click 4, for jalapeño](docs/images/reads.png)
 
 ## It never touches your real card
 
@@ -27,6 +27,8 @@ When the agent knows the total, it asks. You get a request on your phone with
 the amount and the store, and you tap approve. Only then does it get a virtual
 card, good for one purchase, at that store, for that amount. Ask for more than
 the limit and it's refused before you're even bothered.
+
+![An approval request for $31.35 on a phone, next to a one-time card that only works at Joyride Pizza](docs/images/approve.png)
 
 ## It works things out
 

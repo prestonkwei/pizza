@@ -35,6 +35,8 @@ profile, and the agent launches its own Chrome against that. Same machine and
 same user means the macOS Keychain still decrypts the cookie jar, so the
 session carries over and the everyday browser is never touched.
 
+![A mock checkout with the real order, with every control numbered the way the agent reads it](checkout.png)
+
 **3. Element refs, not coordinates.** `browser_read` tags every visible
 interactive element with `data-pz="N"` and returns a compact list alongside the
 page text. The model answers `[47]` instead of guessing pixels, then the driver
