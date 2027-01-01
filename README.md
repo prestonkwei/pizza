@@ -28,7 +28,7 @@ the amount and the store, and you tap approve. Only then does it get a virtual
 card, good for one purchase, at that store, for that amount. Ask for more than
 the limit and it's refused before you're even bothered.
 
-![An approval request for $31.35 on a phone, next to a one-time card that only works at Joyride Pizza](docs/images/approve.png)
+![An approval request on a phone for $31.35 at Joyride Pizza, next to the one-time card it creates](docs/images/approve.png)
 
 ## It works things out
 
