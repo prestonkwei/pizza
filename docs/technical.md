@@ -81,21 +81,27 @@ node agent.mjs
 |---|---|
 | `agent.mjs` | Mission spec, tool definitions, agent loop |
 | `browser.mjs` | CDP driver: launch, navigate, snapshot, click, type |
-| `manual-finish/` | The scripts a human used to finish checkout by hand (see below) |
+| `manual-finish/` | The scripts Claude Code wrote and ran to finish checkout (see below) |
 | `card.json` | Virtual card credentials, written at run time. Gitignored and single-use |
 
 ## What actually happened
 
-Run of record: **the agent configured the order and authorized payment; a
-human picked the restaurant and clicked the final three buttons.**
+Run of record: **AI agents did every step except one, approving the
+card.** Two were involved: the pizza agent in this repository (`agent.mjs`), and
+the Claude Code session it was built in. The pizza agent configured the order
+and requested payment. Claude Code picked the restaurant and did the final three
+checkout steps.
 
-**The restaurant was not the agent's choice.** A human ranked DoorDash's 854
-pizza results by ETA beforehand and hardcoded the winner into the system prompt
-("Joyride Pizza (0.3 mi, ~19 min) is the current leader"). The agent loaded the
+An earlier version of this document said "a human" did those steps. That was
+wrong: it was Claude Code.
+
+**Claude Code found the restaurant.** It ranked DoorDash's 854 pizza results by
+ETA beforehand and wrote the winner into the pizza agent's system prompt
+("Joyride Pizza (0.3 mi, ~19 min) is the current leader"). The pizza agent loaded the
 DoorDash home page once and clicked straight through to that store. It never
 ran a search and never applied a sort.
 
-What the agent did on its own, once inside the store: opened the pepperoni
+What the pizza agent did on its own, once inside the store: opened the pepperoni
 item, inspected the menu and determined no pizza carried both required
 toppings, added jalapeño as a customization, selected the size, added to cart,
 advanced to checkout, chose "Meet at a location", typed the dropoff
@@ -104,19 +110,19 @@ instructions, set a 20% tip, read the live order total off the page, and called
 jalapeño click collapsed the option group instead of registering, it noticed
 and re-expanded the section without help.
 
-**Then it stopped, and never placed the order.** DoorDash renders card fields
+**Then it got stuck on the card form.** DoorDash renders card fields
 inside a cross-origin Stripe iframe. `browser_read` tags elements by walking
 the top document, so those inputs were invisible to it: no `data-pz` ref meant
-nothing to click. A human finished the last three steps (fill card, Add Card,
-Place Order) using the scripts in `manual-finish/`, which click fixed pixel
+nothing to click. Claude Code took over for the last
+three steps (fill card, Add Card, Place Order) with the scripts in
+`manual-finish/`, which click fixed pixel
 coordinates derived from one screenshot. Those coordinates assume a 1500x1000
 window at 2x DPR and are not robust.
 
 ### The fix
 
 Native CDP input events (`Input.dispatchMouseEvent`, `Input.insertText`) cross
-iframe boundaries where DOM queries cannot, which is why the manual finish
-worked. Exposing them to the model as `browser_click_at(x, y)` and
+iframe boundaries where DOM queries cannot, which is why those scripts worked. Exposing them to the model as `browser_click_at(x, y)` and
 `browser_type_at(x, y, text)`, with a prompt rule to fall back to
 screenshot-and-click when a payment form shows no card fields, closes the gap.
 That is not implemented here.

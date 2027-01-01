@@ -43,13 +43,17 @@ anything. It noticed, opened the list again, and carried on. Nobody told it to.
 | Total, with a 20% tip | $31.35 |
 | Limit on the card | $31.35 |
 
-## What it didn't do
+## One tap
 
-A human picked the restaurant ahead of time. And the agent got as far as having an
-approved card, then couldn't see DoorDash's card form, so a human finished the last
-three clicks with a script. The
+Approving the card was the only step a person did. AI agents did the rest: they
+found the restaurant, built the order, entered the card and placed it.
+
+It took two of them. Claude Code, which I built this with, ranked DoorDash's 854
+pizza results by delivery time and handed over the fastest. The pizza agent took
+it from there to an approved card. When it couldn't see DoorDash's card form,
+Claude Code stepped back in, filled it out and placed the order. The
 [technical guide](docs/technical.md#what-actually-happened) has the full
-account, including why it got stuck and how to fix it.
+account, including how to fix the card form.
 
 ## Look inside
 
