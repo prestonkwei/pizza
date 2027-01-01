@@ -12,7 +12,7 @@ second place and $1,500, and
 
 **[Read the full story on prestonkwei.com →](https://prestonkwei.com/projects/pizza-agent?utm_source=github&utm_medium=readme&utm_campaign=pizza)**
 
-![One sentence goes in: order a pepperoni and jalapeño pizza. One receipt comes out: delivered in 17 minutes, $31.35 total](docs/images/hero.png)
+[![One sentence goes in: order a pepperoni and jalapeño pizza. One receipt comes out: delivered in 17 minutes, $31.35 total](docs/images/hero.png)](https://prestonkwei.com/projects/pizza-agent?utm_source=github&utm_medium=readme&utm_campaign=pizza&utm_content=hero)
 
 ## It reads the page like a list
 
